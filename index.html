@@ -180,7 +180,38 @@ swahili ? "Ingia" : "Sign In";
 
 }
 
-function login(event) {
+
+async 
+async function login(event) {
+  event.preventDefault();
+
+  const SUPABASE_URL = "https://wcsuzsmrdigrsjmifmer.supabase.co";
+  const SUPABASE_KEY = "WEKA_PUBLISHABLE_KEY_YAKO";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    alert("Login failed: " + error.message);
+    return;
+  }
+
+  alert("Welcome to WEDDINGFLOW!");
+}
+
+  alert("Welcome to WEDDINGFLOW! Login successful.");
+}
+
 
 event.preventDefault();
 
@@ -191,6 +222,8 @@ alert(
 }
 
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 </body>
 </html>
