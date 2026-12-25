@@ -80,12 +80,24 @@ button {
   padding: 15px;
 }
 
+.login:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .language {
   display: block;
   margin-left: auto;
   background: transparent;
   color: #e0c477;
   border: 1px solid #a88743;
+}
+
+.status {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 footer {
@@ -101,47 +113,47 @@ footer {
 
 <main class="card">
 
-<button class="login" id="loginButton" onclick="login(event)">
-Sign In
-</button>
+<button class="language" id="lang" type="button"
+onclick="switchLang()">Kiswahili</button>
 
 <div class="brand">WEDDINGFLOW</div>
 
-<p class="subtitle">
-Digital Wedding Invitations
-</p>
+<p class="subtitle">Digital Wedding Invitations</p>
 
 <h2 id="heading">Admin Login</h2>
 
-<p id="description">
-Sign in to manage your platform.
-</p>
+<p id="description">Sign in to manage your platform.</p>
 
-<form onsubmit="login(event)">
+<form id="loginForm">
 
-<label id="emailLabel">
-Email Address
-</label>
+<label id="emailLabel" for="email">Email Address</label>
 
 <input type="email"
 id="email"
 placeholder="Enter your email"
+autocomplete="username"
 required>
 
-<label id="passwordLabel">
-Password
-</label>
+<label id="passwordLabel" for="password">Password</label>
 
 <input type="password"
 id="password"
 placeholder="Enter your password"
+autocomplete="current-password"
 required>
 
-<button class="login" id="loginButton">
+<button class="login" id="loginButton" type="submit">
 Sign In
 </button>
 
 </form>
+
+<p class="status" id="status" role="status"></p>
+
+<button id="logoutButton" class="login"
+type="button" hidden onclick="logout()">
+Sign Out
+</button>
 
 <footer>
 © 2026 WEDDINGFLOW · Tanzania
@@ -149,80 +161,175 @@ Sign In
 
 </main>
 
+<!-- Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
+// SUPABASE CONFIGURATION
+
+const SUPABASE_URL =
+"https://wcsuzsmrdigrsjmifmer.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_kpxOpM6qWTdkVkXV3BO48w_me8DP1Xw";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// LANGUAGE SETTINGS
 
 let swahili = false;
 
 function switchLang() {
 
-swahili = !swahili;
+  swahili = !swahili;
 
-document.getElementById("lang").textContent =
-swahili ? "English" : "Kiswahili";
+  document.getElementById("lang").textContent =
+    swahili ? "English" : "Kiswahili";
 
-document.getElementById("heading").textContent =
-swahili ? "Kuingia kwa Admin" : "Admin Login";
+  document.getElementById("heading").textContent =
+    swahili ? "Kuingia kwa Admin" : "Admin Login";
 
-document.getElementById("description").textContent =
-swahili
-? "Ingia kusimamia mfumo wako."
-: "Sign in to manage your platform.";
+  document.getElementById("description").textContent =
+    swahili
+    ? "Ingia kusimamia mfumo wako."
+    : "Sign in to manage your platform.";
 
-document.getElementById("emailLabel").textContent =
-swahili ? "Barua pepe" : "Email Address";
+  document.getElementById("emailLabel").textContent =
+    swahili ? "Barua pepe" : "Email Address";
 
-document.getElementById("passwordLabel").textContent =
-swahili ? "Nenosiri" : "Password";
+  document.getElementById("passwordLabel").textContent =
+    swahili ? "Nenosiri" : "Password";
 
-document.getElementById("loginButton").textContent =
-swahili ? "Ingia" : "Sign In";
+  document.getElementById("loginButton").textContent =
+    swahili ? "Ingia" : "Sign In";
 
+  document.getElementById("logoutButton").textContent =
+    swahili ? "Toka" : "Sign Out";
 }
 
+// LOGIN WITH SUPABASE
 
-async 
+document.getElementById("loginForm")
+.addEventListener("submit", login);
+
 async function login(event) {
+
   event.preventDefault();
 
-  const SUPABASE_URL = "https://wcsuzsmrdigrsjmifmer.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_kpxOpM6qWTdkVkXV3BO48w_me8DP1Xw";
+  const email =
+    document.getElementById("email").value.trim();
 
-  const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  const password =
+    document.getElementById("password").value;
 
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+  const button =
+    document.getElementById("loginButton");
 
-  const { data, error } = await client.auth.signInWithPassword({
-    email,
-    password
-  });
+  const status =
+    document.getElementById("status");
+
+  button.disabled = true;
+
+  button.textContent =
+    swahili ? "Inaingia..." : "Signing in...";
+
+  status.textContent = "";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    status.textContent =
+      swahili
+      ? "Umeingia kikamilifu!"
+      : "Login successful!";
+
+    document.getElementById("loginForm").hidden = true;
+
+    document.getElementById("logoutButton").hidden = false;
+
+    document.getElementById("description").textContent =
+      (swahili ? "Umeingia kama: " : "Signed in as: ") +
+      data.user.email;
+
+  } catch (error) {
+
+    status.textContent =
+      (swahili ? "Imeshindikana kuingia: " : "Login failed: ") +
+      error.message;
+
+  } finally {
+
+    button.disabled = false;
+
+    button.textContent =
+      swahili ? "Ingia" : "Sign In";
+  }
+}
+
+// LOGOUT
+
+async function logout() {
+
+  const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
-    alert("Login failed: " + error.message);
+    document.getElementById("status").textContent =
+      error.message;
     return;
   }
 
-  alert("Welcome to WEDDINGFLOW!");
+  document.getElementById("loginForm").hidden = false;
+
+  document.getElementById("logoutButton").hidden = true;
+
+  document.getElementById("password").value = "";
+
+  document.getElementById("status").textContent =
+    swahili ? "Umetoka kwenye akaunti." : "You have signed out.";
+
+  document.getElementById("description").textContent =
+    swahili
+    ? "Ingia kusimamia mfumo wako."
+    : "Sign in to manage your platform.";
 }
 
-  alert("Welcome to WEDDINGFLOW! Login successful.");
+// CHECK EXISTING SESSION
+
+async function checkSession() {
+
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session) {
+
+    document.getElementById("loginForm").hidden = true;
+
+    document.getElementById("logoutButton").hidden = false;
+
+    document.getElementById("description").textContent =
+      (swahili ? "Umeingia kama: " : "Signed in as: ") +
+      data.session.user.email;
+
+    document.getElementById("status").textContent =
+      swahili ? "Umeingia kikamilifu!" : "You are signed in.";
+  }
 }
 
-
-event.preventDefault();
-
-alert(
-"Supabase authentication will be connected next."
-);
-
-}
+checkSession();
 
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 </body>
 </html>
