@@ -4,331 +4,361 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEDDINGFLOW Admin</title>
+<title>WEDDINGFLOW | Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: #090909;
-  color: white;
-  font-family: Arial, sans-serif;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   padding: 20px;
+  background: #080808;
+  color: #f5f0e6;
+  font-family: Arial, sans-serif;
 }
 
 .card {
   width: 100%;
   max-width: 420px;
-  background: #171717;
-  border: 1px solid #c7a44e;
-  border-radius: 18px;
-  padding: 30px;
+  padding: 32px 25px;
+  background: #151515;
+  border: 1px solid #b99a52;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 10px 40px #000;
 }
 
-.brand {
-  color: #d6b45e;
-  text-align: center;
-  font-size: 29px;
+h1 {
+  color: #d4af62;
   letter-spacing: 3px;
-  font-weight: bold;
+  font-size: 27px;
 }
 
 .subtitle {
-  text-align: center;
-  color: #aaa;
-  margin-bottom: 30px;
-}
-
-h2 {
-  color: #e0c477;
-}
-
-label {
-  display: block;
-  margin: 17px 0 8px;
+  color: #c5b99e;
+  margin-bottom: 25px;
 }
 
 input {
   width: 100%;
   padding: 14px;
-  border-radius: 8px;
-  border: 1px solid #555;
+  margin: 9px 0;
+  border: 1px solid #9b8045;
+  border-radius: 7px;
   background: #090909;
   color: white;
+  font-size: 16px;
 }
 
 button {
-  cursor: pointer;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.login {
   width: 100%;
-  margin-top: 24px;
-  background: #c7a44e;
-  color: #090909;
+  padding: 14px;
+  margin-top: 12px;
   border: none;
+  border-radius: 7px;
+  background: #c5a253;
+  color: #080808;
   font-weight: bold;
-  padding: 15px;
+  font-size: 15px;
+  cursor: pointer;
 }
 
-.login:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.language {
-  display: block;
-  margin-left: auto;
+button.secondary {
   background: transparent;
-  color: #e0c477;
-  border: 1px solid #a88743;
+  border: 1px solid #c5a253;
+  color: #d4af62;
 }
 
-.status {
+button:disabled {
+  opacity: .5;
+}
+
+a {
+  color: #d4af62;
+  display: block;
+  margin-top: 20px;
+  cursor: pointer;
+}
+
+#message {
   margin-top: 18px;
-  text-align: center;
-  font-size: 14px;
+  color: #e5c879;
   overflow-wrap: anywhere;
 }
 
-footer {
-  text-align: center;
-  color: #777;
-  font-size: 12px;
-  margin-top: 28px;
+.hidden { display: none; }
+
+.language {
+  text-align: right;
+  color: #d4af62;
+  cursor: pointer;
+  margin-bottom: 15px;
 }
 </style>
 </head>
 
 <body>
 
-<main class="card">
+<div class="card">
+  <div class="language" onclick="switchLanguage()">
+    <span id="languageButton">Kiswahili</span>
+  </div>
 
-<button class="language" id="lang" type="button"
-onclick="switchLang()">Kiswahili</button>
+  <h1>WEDDINGFLOW</h1>
+  <p class="subtitle" id="subtitle">Administrator Portal</p>
 
-<div class="brand">WEDDINGFLOW</div>
+  <div id="loginSection">
+    <input id="email" type="email"
+      placeholder="Email address">
 
-<p class="subtitle">Digital Wedding Invitations</p>
+    <input id="password" type="password"
+      placeholder="Password">
 
-<h2 id="heading">Admin Login</h2>
+    <button id="loginButton" onclick="login()">
+      SIGN IN
+    </button>
 
-<p id="description">Sign in to manage your platform.</p>
+    <a onclick="forgotPassword()" id="forgotLink">
+      Forgot Password?
+    </a>
+  </div>
 
-<form id="loginForm">
+  <div id="resetSection" class="hidden">
+    <h3 id="resetTitle">Create New Password</h3>
 
-<label id="emailLabel" for="email">Email Address</label>
+    <input id="newPassword" type="password"
+      placeholder="New Password">
 
-<input type="email"
-id="email"
-placeholder="Enter your email"
-autocomplete="username"
-required>
+    <input id="confirmPassword" type="password"
+      placeholder="Confirm New Password">
 
-<label id="passwordLabel" for="password">Password</label>
+    <button onclick="updatePassword()" id="updateButton">
+      UPDATE PASSWORD
+    </button>
+  </div>
 
-<input type="password"
-id="password"
-placeholder="Enter your password"
-autocomplete="current-password"
-required>
+  <div id="loggedSection" class="hidden">
+    <h3 id="welcome">Welcome</h3>
+    <p id="loggedEmail"></p>
+    <button class="secondary" onclick="logout()">
+      SIGN OUT
+    </button>
+  </div>
 
-<button class="login" id="loginButton" type="submit">
-Sign In
-</button>
-
-</form>
-
-<p class="status" id="status" role="status"></p>
-
-<button id="logoutButton" class="login"
-type="button" hidden onclick="logout()">
-Sign Out
-</button>
-
-<footer>
-© 2026 WEDDINGFLOW · Tanzania
-</footer>
-
-</main>
-
-<!-- Supabase library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <p id="message"></p>
+</div>
 
 <script>
-
-// SUPABASE CONFIGURATION
-
 const SUPABASE_URL =
-"https://wcsuzsmrdigrsjmifmer.supabase.co";
+  "https://wcsuzsmrdigrsjmifmer.supabase.co";
 
-const SUPABASE_KEY =
-"sb_publishable_kpxOpM6qWTdkVkXV3BO48w_me8DP1Xw";
+// Weka publishable key yako ya sasa hapa:
+const SUPABASE_KEY = "sb_publishable_kpxOpM6qWTdkVkXV3BO48w_me8DP1Xw";
 
-const supabaseClient = window.supabase.createClient(
+const client = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-// LANGUAGE SETTINGS
+let kiswahili = false;
 
-let swahili = false;
+const $ = id => document.getElementById(id);
 
-function switchLang() {
-
-  swahili = !swahili;
-
-  document.getElementById("lang").textContent =
-    swahili ? "English" : "Kiswahili";
-
-  document.getElementById("heading").textContent =
-    swahili ? "Kuingia kwa Admin" : "Admin Login";
-
-  document.getElementById("description").textContent =
-    swahili
-    ? "Ingia kusimamia mfumo wako."
-    : "Sign in to manage your platform.";
-
-  document.getElementById("emailLabel").textContent =
-    swahili ? "Barua pepe" : "Email Address";
-
-  document.getElementById("passwordLabel").textContent =
-    swahili ? "Nenosiri" : "Password";
-
-  document.getElementById("loginButton").textContent =
-    swahili ? "Ingia" : "Sign In";
-
-  document.getElementById("logoutButton").textContent =
-    swahili ? "Toka" : "Sign Out";
+function showMessage(text) {
+  $("message").textContent = text;
 }
 
-// LOGIN WITH SUPABASE
-
-document.getElementById("loginForm")
-.addEventListener("submit", login);
-
-async function login(event) {
-
-  event.preventDefault();
-
-  const email =
-    document.getElementById("email").value.trim();
-
-  const password =
-    document.getElementById("password").value;
-
-  const button =
-    document.getElementById("loginButton");
-
-  const status =
-    document.getElementById("status");
-
-  button.disabled = true;
-
-  button.textContent =
-    swahili ? "Inaingia..." : "Signing in...";
-
-  status.textContent = "";
-
-  try {
-
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
-
-    if (error) {
-      throw error;
-    }
-
-    status.textContent =
-      swahili
-      ? "Umeingia kikamilifu!"
-      : "Login successful!";
-
-    document.getElementById("loginForm").hidden = true;
-
-    document.getElementById("logoutButton").hidden = false;
-
-    document.getElementById("description").textContent =
-      (swahili ? "Umeingia kama: " : "Signed in as: ") +
-      data.user.email;
-
-  } catch (error) {
-
-    status.textContent =
-      (swahili ? "Imeshindikana kuingia: " : "Login failed: ") +
-      error.message;
-
-  } finally {
-
-    button.disabled = false;
-
-    button.textContent =
-      swahili ? "Ingia" : "Sign In";
-  }
+function showLogin() {
+  $("loginSection").classList.remove("hidden");
+  $("resetSection").classList.add("hidden");
+  $("loggedSection").classList.add("hidden");
 }
 
-// LOGOUT
+function showReset() {
+  $("loginSection").classList.add("hidden");
+  $("resetSection").classList.remove("hidden");
+  $("loggedSection").classList.add("hidden");
+  showMessage("");
+}
 
-async function logout() {
+function showLogged(email) {
+  $("loginSection").classList.add("hidden");
+  $("resetSection").classList.add("hidden");
+  $("loggedSection").classList.remove("hidden");
+  $("loggedEmail").textContent = email || "";
+  showMessage("Login successful.");
+}
 
-  const { error } = await supabaseClient.auth.signOut();
+async function login() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
-  if (error) {
-    document.getElementById("status").textContent =
-      error.message;
+  if (!email || !password) {
+    showMessage("Enter email and password.");
     return;
   }
 
-  document.getElementById("loginForm").hidden = false;
+  $("loginButton").disabled = true;
+  showMessage("Signing in...");
 
-  document.getElementById("logoutButton").hidden = true;
+  const { data, error } =
+    await client.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  document.getElementById("password").value = "";
+  $("loginButton").disabled = false;
 
-  document.getElementById("status").textContent =
-    swahili ? "Umetoka kwenye akaunti." : "You have signed out.";
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
 
-  document.getElementById("description").textContent =
-    swahili
-    ? "Ingia kusimamia mfumo wako."
-    : "Sign in to manage your platform.";
+  showLogged(data.user.email);
 }
 
-// CHECK EXISTING SESSION
+async function forgotPassword() {
+  const email = $("email").value.trim();
 
-async function checkSession() {
+  if (!email) {
+    showMessage("Enter your email address first.");
+    return;
+  }
 
-  const { data } = await supabaseClient.auth.getSession();
+  showMessage("Sending recovery email...");
 
-  if (data.session) {
+  const redirectTo =
+    window.location.origin + window.location.pathname;
 
-    document.getElementById("loginForm").hidden = true;
+  const { error } =
+    await client.auth.resetPasswordForEmail(email, {
+      redirectTo
+    });
 
-    document.getElementById("logoutButton").hidden = false;
-
-    document.getElementById("description").textContent =
-      (swahili ? "Umeingia kama: " : "Signed in as: ") +
-      data.session.user.email;
-
-    document.getElementById("status").textContent =
-      swahili ? "Umeingia kikamilifu!" : "You are signed in.";
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showMessage(
+      "Recovery email sent. Open the link in your email."
+    );
   }
 }
 
-checkSession();
+async function updatePassword() {
+  const password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
 
+  if (password.length < 8) {
+    showMessage("Password must be at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirm) {
+    showMessage("Passwords do not match.");
+    return;
+  }
+
+  $("updateButton").disabled = true;
+  showMessage("Updating password...");
+
+  const { error } = await client.auth.updateUser({
+    password: password
+  });
+
+  $("updateButton").disabled = false;
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("Password updated successfully. Please sign in.");
+
+  await client.auth.signOut();
+  $("newPassword").value = "";
+  $("confirmPassword").value = "";
+  showLogin();
+}
+
+async function logout() {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showLogin();
+  showMessage("Signed out.");
+}
+
+client.auth.onAuthStateChange(
+  async (event, session) => {
+
+    if (event === "PASSWORD_RECOVERY") {
+      showReset();
+      return;
+    }
+
+    if (event === "SIGNED_IN" && session) {
+      showLogged(session.user.email);
+      return;
+    }
+
+    if (event === "SIGNED_OUT") {
+      showLogin();
+    }
+  }
+);
+
+async function checkSession() {
+  const { data, error } =
+    await client.auth.getSession();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  if (window.location.hash.includes("type=recovery")) {
+    showReset();
+    return;
+  }
+
+  if (data.session) {
+    showLogged(data.session.user.email);
+  }
+}
+
+function switchLanguage() {
+  kiswahili = !kiswahili;
+
+  $("languageButton").textContent =
+    kiswahili ? "English" : "Kiswahili";
+
+  $("subtitle").textContent =
+    kiswahili ? "Mfumo wa Usimamizi" : "Administrator Portal";
+
+  $("loginButton").textContent =
+    kiswahili ? "INGIA" : "SIGN IN";
+
+  $("forgotLink").textContent =
+    kiswahili ? "Umesahau Password?" : "Forgot Password?";
+
+  $("resetTitle").textContent =
+    kiswahili ? "Weka Password Mpya" : "Create New Password";
+
+  $("updateButton").textContent =
+    kiswahili ? "BADILISHA PASSWORD" : "UPDATE PASSWORD";
+}
+
+checkSession();
 </script>
 
 </body>
