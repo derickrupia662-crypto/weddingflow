@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,20 +15,27 @@ header h1{margin:0;color:var(--gold);letter-spacing:3px}
 header p{margin:7px 0 0;color:#ddd}
 main{max-width:950px;margin:25px auto;padding:15px}
 .panel{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 15px #00000010}
-h2{margin-top:0;color:#222}
+h2{margin-top:0}
 input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:15px}
 input,select{border:1px solid #ccc;background:white}
 button{background:var(--gold);border:0;color:#111;font-weight:bold;cursor:pointer}
 button:hover{opacity:.9}
 .secondary{background:#222;color:white}
+.cancel{background:#ddd;color:#222}
 .link{background:none;color:#8b6b20;text-decoration:underline;padding:5px;width:auto}
 .hidden{display:none!important}
 .message{padding:12px;border-radius:7px;background:#f5edda;margin:10px 0;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .org{border:1px solid #eee;padding:15px;border-radius:9px;margin:10px 0}
 .org h3{margin:0 0 8px;color:#8b6b20}
+.org-actions{display:flex;gap:8px;margin-top:10px}
+.org-actions button{width:auto;flex:1}
 small{color:#666}
-@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:10px}.panel{padding:16px}}
+@media(max-width:600px){
+.grid{grid-template-columns:1fr}
+main{padding:10px}
+.panel{padding:16px}
+}
 </style>
 </head>
 <body>
@@ -67,6 +75,7 @@ small{color:#666}
 </section>
 
 <section id="dashboard" class="hidden">
+
 <div class="panel">
 <h2>Super Admin Dashboard</h2>
 <p>Welcome to WEDDINGFLOW administration.</p>
@@ -74,10 +83,11 @@ small{color:#666}
 </div>
 
 <div class="panel">
-<h2>Register Organization</h2>
+<h2 id="formTitle">Register Organization</h2>
 <div id="orgMessage" class="message hidden"></div>
 
 <form id="organizationForm">
+
 <label>Organization Name *</label>
 <input id="orgName" type="text" placeholder="Organization name" required>
 
@@ -99,6 +109,7 @@ small{color:#666}
 <option value="Other">Other</option>
 </select>
 </div>
+
 <div>
 <label>Currency *</label>
 <select id="orgCurrency" required>
@@ -121,7 +132,9 @@ small{color:#666}
 <label>Contact Person (Optional)</label>
 <input id="orgContact" type="text" placeholder="Contact person's name">
 
-<button type="submit">REGISTER ORGANIZATION</button>
+<button id="saveButton" type="submit">REGISTER ORGANIZATION</button>
+<button id="cancelButton" class="cancel hidden" type="button" onclick="cancelEdit()">CANCEL</button>
+
 </form>
 </div>
 
@@ -129,8 +142,8 @@ small{color:#666}
 <h2>Registered Organizations</h2>
 <div id="orgList">Loading organizations...</div>
 </div>
-</section>
 
+</section>
 </main>
 
 <script>
@@ -143,6 +156,7 @@ const client = window.supabase.createClient(
 );
 
 let currentUser = null;
+let editingOrganizationId = null;
 
 function show(id){
   ["loginPanel","resetPanel","deniedPanel","dashboard"].forEach(x=>{
@@ -164,7 +178,7 @@ function clearMessage(id){
 }
 
 function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
@@ -250,9 +264,7 @@ document.getElementById("resetForm").addEventListener("submit",async function(e)
     return;
   }
 
-  const {error}=await client.auth.updateUser({
-    password:password
-  });
+  const {error}=await client.auth.updateUser({password});
 
   if(error){
     message("resetMessage",error.message);
@@ -267,6 +279,7 @@ document.getElementById("resetForm").addEventListener("submit",async function(e)
 window.logout=async function(){
   await client.auth.signOut();
   currentUser=null;
+  editingOrganizationId=null;
   show("loginPanel");
 };
 
@@ -286,8 +299,7 @@ document.getElementById("organizationForm").addEventListener("submit",async func
     currency:document.getElementById("orgCurrency").value,
     phone:document.getElementById("orgPhone").value.trim(),
     email:document.getElementById("orgEmail").value.trim() || null,
-    contact_person:document.getElementById("orgContact").value.trim() || null,
-    created_by:currentUser.id
+    contact_person:document.getElementById("orgContact").value.trim() || null
   };
 
   if(!organization.name || !organization.phone){
@@ -295,21 +307,34 @@ document.getElementById("organizationForm").addEventListener("submit",async func
     return;
   }
 
-  const {error}=await client
-    .from("organizations")
-    .insert(organization);
+  let result;
 
-  if(error){
-    message("orgMessage","Could not register organization: "+error.message);
+  if(editingOrganizationId){
+    result=await client
+      .from("organizations")
+      .update(organization)
+      .eq("id",editingOrganizationId);
+  }else{
+    organization.created_by=currentUser.id;
+    result=await client
+      .from("organizations")
+      .insert(organization);
+  }
+
+  if(result.error){
+    message("orgMessage","Could not save organization: "+result.error.message);
     return;
   }
 
-  message("orgMessage","Organization registered successfully.");
+  const wasEditing=Boolean(editingOrganizationId);
+  cancelEdit();
 
-  document.getElementById("organizationForm").reset();
-  document.getElementById("orgCountry").value="Tanzania";
-  document.getElementById("orgCurrency").value="TZS";
-  document.getElementById("orgType").value="individual";
+  message(
+    "orgMessage",
+    wasEditing
+      ? "Organization updated successfully."
+      : "Organization registered successfully."
+  );
 
   await loadOrganizations();
 });
@@ -343,9 +368,58 @@ async function loadOrganizations(){
       <p><b>Email:</b> ${escapeHTML(org.email || "Not provided")}</p>
       <p><b>Contact Person:</b> ${escapeHTML(org.contact_person || "Not provided")}</p>
       <small>Registered: ${escapeHTML(new Date(org.created_at).toLocaleDateString())}</small>
+      <div class="org-actions">
+        <button type="button" onclick="editOrganization('${escapeHTML(org.id)}')">EDIT</button>
+      </div>
     </div>
   `).join("");
 }
+
+window.editOrganization=async function(id){
+  clearMessage("orgMessage");
+
+  const {data,error}=await client
+    .from("organizations")
+    .select("id,name,organization_type,country,currency,phone,email,contact_person")
+    .eq("id",id)
+    .single();
+
+  if(error){
+    message("orgMessage","Could not open organization: "+error.message);
+    return;
+  }
+
+  editingOrganizationId=data.id;
+
+  document.getElementById("orgName").value=data.name || "";
+  document.getElementById("orgType").value=data.organization_type || "individual";
+  document.getElementById("orgCountry").value=data.country || "Tanzania";
+  document.getElementById("orgCurrency").value=data.currency || "TZS";
+  document.getElementById("orgPhone").value=data.phone || "";
+  document.getElementById("orgEmail").value=data.email || "";
+  document.getElementById("orgContact").value=data.contact_person || "";
+
+  document.getElementById("formTitle").textContent="Edit Organization";
+  document.getElementById("saveButton").textContent="SAVE CHANGES";
+  document.getElementById("cancelButton").classList.remove("hidden");
+
+  document.getElementById("formTitle").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+};
+
+window.cancelEdit=function(){
+  editingOrganizationId=null;
+  document.getElementById("organizationForm").reset();
+  document.getElementById("orgCountry").value="Tanzania";
+  document.getElementById("orgCurrency").value="TZS";
+  document.getElementById("orgType").value="individual";
+
+  document.getElementById("formTitle").textContent="Register Organization";
+  document.getElementById("saveButton").textContent="REGISTER ORGANIZATION";
+  document.getElementById("cancelButton").classList.add("hidden");
+};
 
 async function checkSession(){
   const {data,error}=await client.auth.getSession();
