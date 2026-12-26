@@ -1,383 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEDDINGFLOW | Super Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--gold:#c9a44c;--black:#111;--ivory:#f8f5ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);font-family:Arial,sans-serif;color:#222}
+header{background:#111;color:white;padding:20px;text-align:center;border-bottom:3px solid var(--gold)}
+header h1{margin:0;color:var(--gold);letter-spacing:3px}
+header p{margin:7px 0 0;color:#ddd}
+main{max-width:950px;margin:25px auto;padding:15px}
+.panel{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 15px #00000010}
+h2{margin-top:0;color:#222}
+input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:15px}
+input,select{border:1px solid #ccc;background:white}
+button{background:var(--gold);border:0;color:#111;font-weight:bold;cursor:pointer}
+button:hover{opacity:.9}
+.secondary{background:#222;color:white}
+.link{background:none;color:#8b6b20;text-decoration:underline;padding:5px;width:auto}
+.hidden{display:none!important}
+.message{padding:12px;border-radius:7px;background:#f5edda;margin:10px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.org{border:1px solid #eee;padding:15px;border-radius:9px;margin:10px 0}
+.org h3{margin:0 0 8px;color:#8b6b20}
+small{color:#666}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:10px}.panel{padding:16px}}
+</style>
+</head>
+<body>
 
-      <!DOCTYPE html>
-<label for="orgCountry">Country *</label>
-      <input id="orgCountry" type="text" value="Tanzania" required>
+<header>
+<h1>WEDDINGFLOW</h1>
+<p>Digital Wedding Invitation & Event Management</p>
+</header>
 
-      <label for="orgCurrency">Currency *</label>
-      <select id="orgCurrency" required>
-        <option value="TZS">TZS - Tanzanian Shilling</option>
-        <option value="KES">KES - Kenyan Shilling</option>
-        <option value="UGX">UGX - Ugandan Shilling</option>
-        <option value="RWF">RWF - Rwandan Franc</option>
-        <option value="BIF">BIF - Burundian Franc</option>
-        <option value="USD">USD - US Dollar</option>
-      </select>
+<main>
 
-      <label for="orgPhone">Phone Number *</label>
-      <input id="orgPhone" type="tel" maxlength="30"
-        placeholder="Example: +255712345678" required>
+<section id="loginPanel" class="panel">
+<h2>Super Admin Login</h2>
+<div id="loginMessage" class="message hidden"></div>
+<form id="loginForm">
+<input id="loginEmail" type="email" placeholder="Email address" required>
+<input id="loginPassword" type="password" placeholder="Password" required>
+<button type="submit">LOGIN</button>
+</form>
+<button class="link" type="button" onclick="forgotPassword()">Forgot Password?</button>
+</section>
 
-      <label for="orgEmail">Email (Optional)</label>
-      <input id="orgEmail" type="email" maxlength="254"
-        placeholder="Email address (optional)">
+<section id="resetPanel" class="panel hidden">
+<h2>Reset Password</h2>
+<div id="resetMessage" class="message hidden"></div>
+<form id="resetForm">
+<input id="newPassword" type="password" placeholder="New password" minlength="8" required>
+<input id="confirmPassword" type="password" placeholder="Confirm new password" minlength="8" required>
+<button type="submit">UPDATE PASSWORD</button>
+</form>
+</section>
 
-      <label for="orgContact">Contact Person (Optional)</label>
-      <input id="orgContact" type="text" maxlength="150"
-        placeholder="Representative's name">
+<section id="deniedPanel" class="panel hidden">
+<h2>Access Denied</h2>
+<p>This account is not registered as a Super Admin.</p>
+<button onclick="logout()">LOG OUT</button>
+</section>
 
-      <button id="saveOrgButton" type="submit">
-        SAVE ORGANIZATION
-      </button>
-    </form>
-
-    <p id="orgStatus" class="status" aria-live="polite"></p>
-
-    <h2 class="section-title">Registered Organizations</h2>
-
-    <button type="button" class="secondary"
-      onclick="loadOrganizations()">REFRESH LIST</button>
-
-    <div id="organizationsList">
-      <p class="note">Loading organizations...</p>
-    </div>
-  </section>
-
-  <p class="note">WEDDINGFLOW Platform Management.</p>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Super Admin Dashboard</h2>
+<p>Welcome to WEDDINGFLOW administration.</p>
+<button class="secondary" onclick="logout()">LOG OUT</button>
 </div>
 
+<div class="panel">
+<h2>Register Organization</h2>
+<div id="orgMessage" class="message hidden"></div>
+
+<form id="organizationForm">
+<label>Organization Name *</label>
+<input id="orgName" type="text" placeholder="Organization name" required>
+
+<label>Organization Type *</label>
+<select id="orgType" required>
+<option value="individual">Individual</option>
+<option value="company">Company</option>
+</select>
+
+<div class="grid">
+<div>
+<label>Country *</label>
+<select id="orgCountry" required>
+<option value="Tanzania">Tanzania</option>
+<option value="Kenya">Kenya</option>
+<option value="Uganda">Uganda</option>
+<option value="Rwanda">Rwanda</option>
+<option value="Burundi">Burundi</option>
+<option value="Other">Other</option>
+</select>
+</div>
+<div>
+<label>Currency *</label>
+<select id="orgCurrency" required>
+<option value="TZS">TZS</option>
+<option value="KES">KES</option>
+<option value="UGX">UGX</option>
+<option value="RWF">RWF</option>
+<option value="BIF">BIF</option>
+<option value="USD">USD</option>
+</select>
+</div>
+</div>
+
+<label>Phone Number *</label>
+<input id="orgPhone" type="tel" placeholder="e.g. +255..." required>
+
+<label>Email Address (Optional)</label>
+<input id="orgEmail" type="email" placeholder="Organization email">
+
+<label>Contact Person (Optional)</label>
+<input id="orgContact" type="text" placeholder="Contact person's name">
+
+<button type="submit">REGISTER ORGANIZATION</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>Registered Organizations</h2>
+<div id="orgList">Loading organizations...</div>
+</div>
+</section>
+
+</main>
+
 <script>
-const SUPABASE_URL =
-"https://wcsuzsmrdigrsjmifmer.supabase.co";
+const SUPABASE_URL = "https://wcsuzsmrdigrsjmifmer.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kpxOpM6qWTdkVkXV3BO48w_me8DP1Xw9";
 
-const SUPABASE_KEY =
-"sb_publishable_kpxOpM6qWTdkVkXV3BO48w_me8DP1Xw9";
-
-const client = supabase.createClient(
+const client = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-let kiswahili = false;
 let currentUser = null;
 
-const $ = id => document.getElementById(id);
-
-function showMessage(text){
-  $("message").textContent = text;
-}
-
-function hideAllSections(){
-  ["loginSection","resetSection","deniedSection"].forEach(id=>{
-    $(id).classList.add("hidden");
+function show(id){
+  ["loginPanel","resetPanel","deniedPanel","dashboard"].forEach(x=>{
+    document.getElementById(x).classList.add("hidden");
   });
+  document.getElementById(id).classList.remove("hidden");
 }
 
-function showLogin(){
-  $("authCard").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  hideAllSections();
-  $("loginSection").classList.remove("hidden");
+function message(id,text){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  el.classList.remove("hidden");
 }
 
-function showReset(){
-  $("authCard").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  hideAllSections();
-  $("resetSection").classList.remove("hidden");
+function clearMessage(id){
+  const el=document.getElementById(id);
+  el.textContent="";
+  el.classList.add("hidden");
 }
 
-function showDenied(){
-  $("authCard").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  hideAllSections();
-  $("deniedSection").classList.remove("hidden");
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
 
 async function verifySuperAdmin(user){
-  const {data,error} = await client
+  currentUser=user;
+
+  const {data,error}=await client
     .from("platform_admins")
     .select("user_id")
     .eq("user_id",user.id)
     .maybeSingle();
 
-  if(error || !data){
-    currentUser = null;
-    showDenied();
-    return false;
-  }
-
-  currentUser = user;
-  $("authCard").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("dashboardEmail").textContent = user.email || "";
-
-  await loadOrganizations();
-  return true;
-}
-
-async function login(){
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if(!email || !password){
-    showMessage("Please enter your email and password.");
+  if(error){
+    show("loginPanel");
+    message("loginMessage","Could not verify administrator: "+error.message);
     return;
   }
 
-  $("loginButton").disabled = true;
-  showMessage("Signing in...");
-
-  try{
-    const {data,error} = await client.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if(error) throw error;
-
-    await verifySuperAdmin(data.user);
-
-  }catch(error){
-    showMessage(error.message || "Login failed.");
-  }finally{
-    $("loginButton").disabled = false;
+  if(!data){
+    show("deniedPanel");
+    return;
   }
+
+  show("dashboard");
+  await loadOrganizations();
 }
 
-async function forgotPassword(){
-  const email = $("email").value.trim();
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  clearMessage("loginMessage");
+
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+
+  const {data,error}=await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    message("loginMessage",error.message);
+    return;
+  }
+
+  await verifySuperAdmin(data.user);
+});
+
+window.forgotPassword=async function(){
+  clearMessage("loginMessage");
+
+  const email=document.getElementById("loginEmail").value.trim();
 
   if(!email){
-    showMessage("Please enter your email address first.");
+    message("loginMessage","Please enter your email address first.");
     return;
   }
 
-  showMessage("Sending password reset email...");
-
-  try{
-    const {error} = await client.auth.resetPasswordForEmail(email,{
-      redirectTo: window.location.origin + window.location.pathname
-    });
-
-    if(error) throw error;
-
-    showMessage("Password reset link sent. Check your email.");
-
-  }catch(error){
-    showMessage(error.message || "Could not send reset email.");
-  }
-}
-
-async function updatePassword(){
-  const password = $("newPassword").value;
-  const confirm = $("confirmPassword").value;
-
-  if(password.length < 6){
-    showMessage("Password must be at least 6 characters.");
-    return;
-  }
-
-  if(password !== confirm){
-    showMessage("Passwords do not match.");
-    return;
-  }
-
-  $("updateButton").disabled = true;
-  showMessage("Updating password...");
-
-  try{
-    const {error} = await client.auth.updateUser({
-      password:password
-    });
-
-    if(error) throw error;
-
-    $("newPassword").value = "";
-    $("confirmPassword").value = "";
-
-    showMessage("Password updated. Please sign in again.");
-
-    await client.auth.signOut();
-    showLogin();
-
-  }catch(error){
-    showMessage(error.message || "Password update failed.");
-  }finally{
-    $("updateButton").disabled = false;
-  }
-}
-
-async function logout(){
-  await client.auth.signOut();
-  currentUser = null;
-  showLogin();
-  showMessage("You have signed out.");
-}
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,function(char){
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#039;"
-    }[char];
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin+window.location.pathname
   });
-}
+
+  if(error){
+    message("loginMessage",error.message);
+  }else{
+    message("loginMessage","Password reset link sent. Check your email.");
+  }
+};
+
+document.getElementById("resetForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  clearMessage("resetMessage");
+
+  const password=document.getElementById("newPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+
+  if(password!==confirm){
+    message("resetMessage","Passwords do not match.");
+    return;
+  }
+
+  const {error}=await client.auth.updateUser({
+    password:password
+  });
+
+  if(error){
+    message("resetMessage",error.message);
+    return;
+  }
+
+  message("resetMessage","Password updated successfully. Please log in.");
+  await client.auth.signOut();
+  show("loginPanel");
+});
+
+window.logout=async function(){
+  await client.auth.signOut();
+  currentUser=null;
+  show("loginPanel");
+};
+
+document.getElementById("organizationForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  clearMessage("orgMessage");
+
+  if(!currentUser){
+    message("orgMessage","Please log in again.");
+    return;
+  }
+
+  const organization={
+    name:document.getElementById("orgName").value.trim(),
+    organization_type:document.getElementById("orgType").value,
+    country:document.getElementById("orgCountry").value,
+    currency:document.getElementById("orgCurrency").value,
+    phone:document.getElementById("orgPhone").value.trim(),
+    email:document.getElementById("orgEmail").value.trim() || null,
+    contact_person:document.getElementById("orgContact").value.trim() || null,
+    created_by:currentUser.id
+  };
+
+  if(!organization.name || !organization.phone){
+    message("orgMessage","Organization name and phone number are required.");
+    return;
+  }
+
+  const {error}=await client
+    .from("organizations")
+    .insert(organization);
+
+  if(error){
+    message("orgMessage","Could not register organization: "+error.message);
+    return;
+  }
+
+  message("orgMessage","Organization registered successfully.");
+
+  document.getElementById("organizationForm").reset();
+  document.getElementById("orgCountry").value="Tanzania";
+  document.getElementById("orgCurrency").value="TZS";
+  document.getElementById("orgType").value="individual";
+
+  await loadOrganizations();
+});
 
 async function loadOrganizations(){
-  const list = $("organizationsList");
-  list.innerHTML = "<p class='note'>Loading organizations...</p>";
+  const list=document.getElementById("orgList");
+  list.textContent="Loading organizations...";
 
-  const {data,error} = await client
+  const {data,error}=await client
     .from("organizations")
     .select("id,name,organization_type,country,currency,phone,email,contact_person,created_at")
     .order("created_at",{ascending:false});
 
   if(error){
-    list.innerHTML =
-      "<p class='status'>Could not load organizations: " +
-      escapeHTML(error.message) + "</p>";
+    list.textContent="Could not load organizations: "+error.message;
     return;
   }
 
-  if(!data || data.length === 0){
-    list.innerHTML =
-      "<p class='note'>No organizations registered yet.</p>";
+  if(!data || data.length===0){
+    list.textContent="No organizations registered yet.";
     return;
   }
 
-  list.innerHTML = data.map(org=>`
-    <div class="org-item">
+  list.innerHTML=data.map(org=>`
+    <div class="org">
       <h3>${escapeHTML(org.name)}</h3>
-      <p>Type: ${escapeHTML(org.organization_type)}</p>
-      <p>Country: ${escapeHTML(org.country)}</p>
-      <p>Currency: ${escapeHTML(org.currency)}</p>
-      <p>Phone: ${escapeHTML(org.phone)}</p>
-      ${org.email ? `<p>Email: ${escapeHTML(org.email)}</p>` : ""}
-      ${org.contact_person ? `<p>Contact Person: ${escapeHTML(org.contact_person)}</p>` : ""}
-      <p>Registered: ${escapeHTML(
-        new Date(org.created_at).toLocaleDateString()
-      )}</p>
+      <p><b>Type:</b> ${escapeHTML(org.organization_type)}</p>
+      <p><b>Country:</b> ${escapeHTML(org.country)}</p>
+      <p><b>Currency:</b> ${escapeHTML(org.currency)}</p>
+      <p><b>Phone:</b> ${escapeHTML(org.phone)}</p>
+      <p><b>Email:</b> ${escapeHTML(org.email || "Not provided")}</p>
+      <p><b>Contact Person:</b> ${escapeHTML(org.contact_person || "Not provided")}</p>
+      <small>Registered: ${escapeHTML(new Date(org.created_at).toLocaleDateString())}</small>
     </div>
   `).join("");
 }
 
-$("organizationForm").addEventListener("submit",async function(event){
-  event.preventDefault();
-
-  if(!currentUser){
-    $("orgStatus").textContent = "Please sign in first.";
-    return;
-  }
-
-  const name = $("orgName").value.trim();
-  const organization_type = $("orgType").value;
-  const country = $("orgCountry").value.trim();
-  const currency = $("orgCurrency").value;
-  const phone = $("orgPhone").value.trim();
-  const email = $("orgEmail").value.trim();
-  const contact_person = $("orgContact").value.trim();
-
-  if(!name || !country || !phone){
-    $("orgStatus").textContent =
-      "Name, country and phone are required.";
-    return;
-  }
-
-  $("saveOrgButton").disabled = true;
-  $("orgStatus").textContent = "Saving organization...";
-
-  try{
-    const {error} = await client
-      .from("organizations")
-      .insert({
-        name,
-        organization_type,
-        country,
-        currency,
-        phone,
-        email:email || null,
-        contact_person:contact_person || null,
-        created_by:currentUser.id
-      });
-
-    if(error) throw error;
-
-    $("organizationForm").reset();
-    $("orgType").value = "individual";
-    $("orgCountry").value = "Tanzania";
-    $("orgCurrency").value = "TZS";
-
-    $("orgStatus").textContent =
-      "Organization saved successfully!";
-
-    await loadOrganizations();
-
-  }catch(error){
-    $("orgStatus").textContent =
-      "Could not save organization: " + error.message;
-  }finally{
-    $("saveOrgButton").disabled = false;
-  }
-});
-
-function switchLanguage(){
-  kiswahili = !kiswahili;
-
-  $("languageButton").textContent =
-    kiswahili ? "English" : "Kiswahili";
-
-  $("subtitle").textContent =
-    kiswahili ? "Dashibodi ya Msimamizi" : "Administrator Portal";
-
-  $("loginButton").textContent =
-    kiswahili ? "INGIA" : "SIGN IN";
-
-  $("forgotLink").textContent =
-    kiswahili ? "Umesahau nenosiri?" : "Forgot Password?";
-
-  $("resetTitle").textContent =
-    kiswahili ? "Tengeneza Nenosiri Jipya" : "Create New Password";
-
-  $("updateButton").textContent =
-    kiswahili ? "BADILISHA NENOSIRI" : "UPDATE PASSWORD";
-}
-
 async function checkSession(){
+  const {data,error}=await client.auth.getSession();
+
+  if(error || !data.session){
+    show("loginPanel");
+    return;
+  }
+
+  const user=data.session.user;
+
   if(window.location.hash.includes("type=recovery")){
-    showReset();
+    currentUser=user;
+    show("resetPanel");
     return;
   }
 
-  const {data,error} = await client.auth.getSession();
-
-  if(error){
-    showLogin();
-    return;
-  }
-
-  if(data.session){
-    await verifySuperAdmin(data.session.user);
-  }else{
-    showLogin();
-  }
+  await verifySuperAdmin(user);
 }
 
 client.auth.onAuthStateChange((event,session)=>{
-  if(event === "PASSWORD_RECOVERY"){
-    showReset();
+  if(event==="PASSWORD_RECOVERY"){
+    currentUser=session?.user || null;
+    show("resetPanel");
   }
 
-  if(event === "SIGNED_OUT"){
-    currentUser = null;
-    showLogin();
+  if(event==="SIGNED_OUT"){
+    currentUser=null;
+    show("loginPanel");
   }
 });
 
 checkSession();
 </script>
-
 </body>
 </html>
