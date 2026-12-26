@@ -4,8 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEDDINGFLOW | Admin</title>
-
+<title>WEDDINGFLOW | Super Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -14,36 +13,24 @@
 body {
   margin: 0;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
   background: #080808;
   color: #f5f0e6;
   font-family: Arial, sans-serif;
 }
 
 .card {
-  width: 100%;
-  max-width: 420px;
-  padding: 32px 25px;
+  width: calc(100% - 30px);
+  max-width: 430px;
+  margin: 50px auto;
+  padding: 28px 22px;
   background: #151515;
   border: 1px solid #b99a52;
   border-radius: 15px;
   text-align: center;
-  box-shadow: 0 10px 40px #000;
 }
 
-h1 {
-  color: #d4af62;
-  letter-spacing: 3px;
-  font-size: 27px;
-}
-
-.subtitle {
-  color: #c5b99e;
-  margin-bottom: 25px;
-}
+h1 { color: #d4af62; letter-spacing: 3px; }
+.subtitle { color: #c5b99e; margin-bottom: 25px; }
 
 input {
   width: 100%;
@@ -65,7 +52,6 @@ button {
   background: #c5a253;
   color: #080808;
   font-weight: bold;
-  font-size: 15px;
   cursor: pointer;
 }
 
@@ -75,9 +61,7 @@ button.secondary {
   color: #d4af62;
 }
 
-button:disabled {
-  opacity: .5;
-}
+button:disabled { opacity: .5; }
 
 a {
   color: #d4af62;
@@ -92,7 +76,7 @@ a {
   overflow-wrap: anywhere;
 }
 
-.hidden { display: none; }
+.hidden { display: none !important; }
 
 .language {
   text-align: right;
@@ -100,12 +84,71 @@ a {
   cursor: pointer;
   margin-bottom: 15px;
 }
+
+.dashboard {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid #b99a52;
+  padding-bottom: 15px;
+}
+
+.topbar h1 { font-size: 23px; }
+
+.admin-label {
+  color: #d4af62;
+  border: 1px solid #b99a52;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.welcome {
+  margin: 30px 0;
+}
+
+.welcome h2 { color: #d4af62; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 15px;
+}
+
+.tile {
+  background: #151515;
+  border: 1px solid #806b3e;
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.tile h3 { color: #d4af62; }
+
+.tile p {
+  color: #c5b99e;
+  font-size: 14px;
+}
+
+.note {
+  color: #c5b99e;
+  margin-top: 25px;
+  line-height: 1.6;
+}
 </style>
 </head>
 
 <body>
 
-<div class="card">
+<div class="card" id="authCard">
   <div class="language" onclick="switchLanguage()">
     <span id="languageButton">Kiswahili</span>
   </div>
@@ -114,15 +157,10 @@ a {
   <p class="subtitle" id="subtitle">Administrator Portal</p>
 
   <div id="loginSection">
-    <input id="email" type="email"
-      placeholder="Email address">
+    <input id="email" type="email" placeholder="Email address">
+    <input id="password" type="password" placeholder="Password">
 
-    <input id="password" type="password"
-      placeholder="Password">
-
-    <button id="loginButton" onclick="login()">
-      SIGN IN
-    </button>
+    <button id="loginButton" onclick="login()">SIGN IN</button>
 
     <a onclick="forgotPassword()" id="forgotLink">
       Forgot Password?
@@ -131,34 +169,70 @@ a {
 
   <div id="resetSection" class="hidden">
     <h3 id="resetTitle">Create New Password</h3>
-
-    <input id="newPassword" type="password"
-      placeholder="New Password">
-
-    <input id="confirmPassword" type="password"
-      placeholder="Confirm New Password">
-
+    <input id="newPassword" type="password" placeholder="New Password">
+    <input id="confirmPassword" type="password" placeholder="Confirm New Password">
     <button onclick="updatePassword()" id="updateButton">
       UPDATE PASSWORD
     </button>
   </div>
 
-  <div id="loggedSection" class="hidden">
-    <h3 id="welcome">Welcome</h3>
-    <p id="loggedEmail"></p>
-    <button class="secondary" onclick="logout()">
-      SIGN OUT
-    </button>
+  <div id="deniedSection" class="hidden">
+    <h3 style="color:#d4af62">Access Not Granted</h3>
+    <p id="deniedText">
+      This account is not authorized as a Super Admin.
+    </p>
+    <button class="secondary" onclick="logout()">SIGN OUT</button>
   </div>
 
   <p id="message"></p>
+</div>
+
+<div id="dashboard" class="dashboard hidden">
+  <div class="topbar">
+    <h1>WEDDINGFLOW</h1>
+    <span class="admin-label">SUPER ADMIN</span>
+    <button style="width:auto;margin:0" onclick="logout()">SIGN OUT</button>
+  </div>
+
+  <div class="welcome">
+    <h2>Super Admin Dashboard</h2>
+    <p id="dashboardEmail"></p>
+    <p>Welcome to WEDDINGFLOW Platform Management.</p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile">
+      <h3>Organizations</h3>
+      <p>Manage customer organizations.</p>
+    </div>
+
+    <div class="tile">
+      <h3>Events</h3>
+      <p>Manage wedding and other events.</p>
+    </div>
+
+    <div class="tile">
+      <h3>Guests</h3>
+      <p>Guest management.</p>
+    </div>
+
+    <div class="tile">
+      <h3>Reports</h3>
+      <p>Platform reports and activity.</p>
+    </div>
+  </div>
+
+  <p class="note">
+    Dashboard foundation is ready. Data management and reports
+    will be connected in the next development steps.
+  </p>
 </div>
 
 <script>
 const SUPABASE_URL =
   "https://wcsuzsmrdigrsjmifmer.supabase.co";
 
-// Weka publishable key yako ya sasa hapa:
+// WEKA PUBLISHABLE KEY YAKO YA SASA HAPA
 const SUPABASE_KEY = "sb_publishable_kpxOpM6qWTdkVkXV3BO48w_me8DP1Xw";
 
 const client = supabase.createClient(
@@ -167,32 +241,78 @@ const client = supabase.createClient(
 );
 
 let kiswahili = false;
-
 const $ = id => document.getElementById(id);
 
 function showMessage(text) {
   $("message").textContent = text;
 }
 
-function showLogin() {
-  $("loginSection").classList.remove("hidden");
+function hideAllSections() {
+  $("loginSection").classList.add("hidden");
   $("resetSection").classList.add("hidden");
-  $("loggedSection").classList.add("hidden");
+  $("deniedSection").classList.add("hidden");
 }
 
-function showReset() {
-  $("loginSection").classList.add("hidden");
-  $("resetSection").classList.remove("hidden");
-  $("loggedSection").classList.add("hidden");
+function showLogin() {
+  $("authCard").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  hideAllSections();
+  $("loginSection").classList.remove("hidden");
   showMessage("");
 }
 
-function showLogged(email) {
-  $("loginSection").classList.add("hidden");
-  $("resetSection").classList.add("hidden");
-  $("loggedSection").classList.remove("hidden");
-  $("loggedEmail").textContent = email || "";
-  showMessage("Login successful.");
+function showReset() {
+  $("authCard").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  hideAllSections();
+  $("resetSection").classList.remove("hidden");
+  showMessage("");
+}
+
+function showDenied(reason) {
+  $("authCard").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  hideAllSections();
+  $("deniedSection").classList.remove("hidden");
+  $("deniedText").textContent = reason;
+  showMessage("");
+}
+
+async function verifySuperAdmin(user) {
+  if (!user) {
+    showLogin();
+    return;
+  }
+
+  $("authCard").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  hideAllSections();
+  showMessage("Checking Super Admin permission...");
+
+  const { data, error } = await client
+    .from("platform_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    showDenied(
+      "Could not verify admin permission. Check the platform_admins SELECT policy. Details: " +
+      error.message
+    );
+    return;
+  }
+
+  if (!data) {
+    showDenied(
+      "This account is not registered as a Super Admin."
+    );
+    return;
+  }
+
+  $("authCard").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("dashboardEmail").textContent = user.email || "";
 }
 
 async function login() {
@@ -207,20 +327,24 @@ async function login() {
   $("loginButton").disabled = true;
   showMessage("Signing in...");
 
-  const { data, error } =
-    await client.auth.signInWithPassword({
+  try {
+    const { data, error } = await client.auth.signInWithPassword({
       email,
       password
     });
 
-  $("loginButton").disabled = false;
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
 
-  if (error) {
-    showMessage(error.message);
-    return;
+    await verifySuperAdmin(data.user);
+
+  } catch (error) {
+    showMessage(error.message || "Login failed.");
+  } finally {
+    $("loginButton").disabled = false;
   }
-
-  showLogged(data.user.email);
 }
 
 async function forgotPassword() {
@@ -236,17 +360,14 @@ async function forgotPassword() {
   const redirectTo =
     window.location.origin + window.location.pathname;
 
-  const { error } =
-    await client.auth.resetPasswordForEmail(email, {
-      redirectTo
-    });
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo
+  });
 
   if (error) {
     showMessage(error.message);
   } else {
-    showMessage(
-      "Recovery email sent. Open the link in your email."
-    );
+    showMessage("Recovery email sent. Open the link in your email.");
   }
 }
 
@@ -267,23 +388,26 @@ async function updatePassword() {
   $("updateButton").disabled = true;
   showMessage("Updating password...");
 
-  const { error } = await client.auth.updateUser({
-    password: password
-  });
+  try {
+    const { error } = await client.auth.updateUser({
+      password: password
+    });
 
-  $("updateButton").disabled = false;
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
 
-  if (error) {
-    showMessage(error.message);
-    return;
+    await client.auth.signOut();
+
+    $("newPassword").value = "";
+    $("confirmPassword").value = "";
+    showLogin();
+    showMessage("Password updated successfully. Please sign in.");
+
+  } finally {
+    $("updateButton").disabled = false;
   }
-
-  showMessage("Password updated successfully. Please sign in.");
-
-  await client.auth.signOut();
-  $("newPassword").value = "";
-  $("confirmPassword").value = "";
-  showLogin();
 }
 
 async function logout() {
@@ -295,31 +419,20 @@ async function logout() {
   }
 
   showLogin();
-  showMessage("Signed out.");
 }
 
-client.auth.onAuthStateChange(
-  async (event, session) => {
-
-    if (event === "PASSWORD_RECOVERY") {
-      showReset();
-      return;
-    }
-
-    if (event === "SIGNED_IN" && session) {
-      showLogged(session.user.email);
-      return;
-    }
-
-    if (event === "SIGNED_OUT") {
-      showLogin();
-    }
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showReset();
   }
-);
+
+  if (event === "SIGNED_OUT") {
+    showLogin();
+  }
+});
 
 async function checkSession() {
-  const { data, error } =
-    await client.auth.getSession();
+  const { data, error } = await client.auth.getSession();
 
   if (error) {
     showMessage(error.message);
@@ -332,7 +445,9 @@ async function checkSession() {
   }
 
   if (data.session) {
-    showLogged(data.session.user.email);
+    await verifySuperAdmin(data.session.user);
+  } else {
+    showLogin();
   }
 }
 
