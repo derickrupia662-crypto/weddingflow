@@ -709,7 +709,7 @@ checkSession();
       event_id: id,
       full_name: document.getElementById("guestName").value.trim(),
       phone: document.getElementById("guestPhone").value.trim() || null,
-      email: document.getElementById("guestEmail").value.trim() || null
+      
     });
 
     if(error) {
@@ -728,7 +728,7 @@ window.loadEventGuests = async function(id) {
   const list = document.getElementById("guestList");
 
   const {data, error} = await client.from("guests")
-    .select("id,full_name,phone,email")
+    .select("id,full_name,phone")
     .eq("event_id", id)
     .order("created_at", {ascending:false});
 
@@ -742,7 +742,6 @@ window.loadEventGuests = async function(id) {
       <div class="org">
         <b>${esc(g.full_name)}</b>
         <p>${esc(g.phone || "")}</p>
-        <p>${esc(g.email || "")}</p>
       </div>
     `).join("")
     : "No guests added yet.";
