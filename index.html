@@ -661,23 +661,96 @@ show("loginPanel");
 
 checkSession();
   window.openEventDashboard = async function(id) {
-  const {data, error} = await client
-    .from("events")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const {data: ev, error} = await client
+    .from("events").select("*").eq("id", id).single();
 
-  if (error) {
+  if(error) {
     alert(error.message);
     return;
   }
 
-  alert(
-    "EVENT DASHBOARD\n\n" +
-    "Event: " + data.title + "\n" +
-    "Venue: " + data.venue + "\n" +
-    "Date: " + data.event_date
-  );
+  let panel = document.getElementById("eventDetailPanel");
+
+  if(!panel) {
+    panel = document.createElement("section");
+    panel.id = "eventDetailPanel";
+    panel.className = "panel";
+    document.querySelector("main").appendChild(panel);
+  }
+
+  document.getElementById("dashboard").classList.add("hidden");
+  panel.classList.remove("hidden");
+
+  panel.innerHTML = `
+    <button class="secondary" onclick="closeEventDashboard()">BACK TO EVENTS</button>
+    <h2>${esc(ev.title)}</h2>
+    <p><b>Venue:</b> ${esc(ev.venue)}</p>
+    <p><b>Date:</b> ${esc(ev.event_date)}</p>
+    <hr>
+    <h2>Guests Management</h2>
+    <form id="guestForm">
+      <input id="guestName" placeholder="Guest full name" required>
+      <input id="guestPhone" placeholder="Phone number">
+      <input id="guestEmail" type="email" placeholder="Email">
+      <button type="submit">ADD GUEST</button>
+    </form>
+    <div id="guestList">Loading guests...</div>
+    <hr>
+    <h2>Invitations</h2>
+    <p>Coming soon</p>
+    <h2>RSVP Tracking</h2>
+    <p>Coming soon</p>
+  `;
+
+  document.getElementById("guestForm").onsubmit = async function(e) {
+    e.preventDefault();
+
+    const {error} = await client.from("guests").insert({
+      event_id: id,
+      full_name: document.getElementById("guestName").value.trim(),
+      phone: document.getElementById("guestPhone").value.trim() || null,
+      email: document.getElementById("guestEmail").value.trim() || null
+    });
+
+    if(error) {
+      alert(error.message);
+      return;
+    }
+
+    this.reset();
+    loadEventGuests(id);
+  };
+
+  loadEventGuests(id);
+};
+
+window.loadEventGuests = async function(id) {
+  const list = document.getElementById("guestList");
+
+  const {data, error} = await client.from("guests")
+    .select("id,full_name,phone,email")
+    .eq("event_id", id)
+    .order("created_at", {ascending:false});
+
+  if(error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  list.innerHTML = data.length
+    ? data.map(g => `
+      <div class="org">
+        <b>${esc(g.full_name)}</b>
+        <p>${esc(g.phone || "")}</p>
+        <p>${esc(g.email || "")}</p>
+      </div>
+    `).join("")
+    : "No guests added yet.";
+};
+
+window.closeEventDashboard = function() {
+  document.getElementById("eventDetailPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
 };
 </script>
 </body>
