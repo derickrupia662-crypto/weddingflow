@@ -551,7 +551,11 @@ const date=ev.event_date?new Date(ev.event_date).toLocaleString():"Not set";
 
 return `
 <div class="event">
-<h3>${esc(ev.title)}</h3>
+<h3>
+<button type="button" onclick="openEventDashboard('${esc(ev.id)}')">
+${esc(ev.title)}
+</button>
+</h3>
 <p><b>Organization:</b> ${esc(org?org.name:"Organization not found")}</p>
 <p><b>Type:</b> ${esc(ev.event_type)}</p>
 <p><b>Language:</b> ${esc(ev.language==="sw"?"Kiswahili":ev.language==="en"?"English":ev.language)}</p>
@@ -656,6 +660,25 @@ show("loginPanel");
 });
 
 checkSession();
+  window.openEventDashboard = async function(id) {
+  const {data, error} = await client
+    .from("events")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert(
+    "EVENT DASHBOARD\n\n" +
+    "Event: " + data.title + "\n" +
+    "Venue: " + data.venue + "\n" +
+    "Date: " + data.event_date
+  );
+};
 </script>
 </body>
 </html>
