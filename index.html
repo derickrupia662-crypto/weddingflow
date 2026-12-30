@@ -731,8 +731,26 @@ checkSession();
 
   loadEventGuests(id);
 };
+window.loadInvitationGuests = async function(id) {
+  const select = document.getElementById("invitationGuest");
 
-window.loadEventGuests = async function(id) {
+  const {data, error} = await client
+    .from("guests")
+    .select("id,full_name")
+    .eq("event_id", id);
+
+  if(error) {
+    alert(error.message);
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select Guest</option>';
+
+  data.forEach(g => {
+    select.innerHTML += `<option value="${g.id}">${esc(g.full_name)}</option>`;
+  });
+};
+
   const list = document.getElementById("guestList");
 
   const {data, error} = await client.from("guests")
