@@ -712,7 +712,27 @@ checkSession();
 
   document.getElementById("guestForm").onsubmit = async function(e) {
     e.preventDefault();
+document.getElementById("invitationForm").onsubmit = async function(e) {
+  e.preventDefault();
 
+  const guestId = document.getElementById("invitationGuest").value;
+
+  const token = crypto.randomUUID();
+
+  const {error} = await client.from("invitations").insert({
+    guest_id: guestId,
+    access_token: token,
+    delivery_status: "pending"
+  });
+
+  if(error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Invitation created successfully!");
+  this.reset();
+};
     const {error} = await client.from("guests").insert({
       event_id: id,
       full_name: document.getElementById("guestName").value.trim(),
